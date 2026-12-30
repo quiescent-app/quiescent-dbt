@@ -1,0 +1,20 @@
+# No secrets here. The daily job logs in to AWS first, and `prod` picks that up.
+quiescent:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: database/local.duckdb
+      threads: 4
+    prod:
+      type: duckdb
+      path: database/prod.duckdb
+      threads: 4
+      extensions:
+        - httpfs
+        - aws
+      secrets:
+        - type: s3
+          provider: credential_chain
+          chain: env
+          region: "{{ env_var('AWS_REGION') }}"

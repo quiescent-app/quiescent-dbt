@@ -1,0 +1,37 @@
+[sqlfluff]
+dialect = duckdb
+# Runs the real dbt compiler, so ref() and env_var() resolve.
+templater = dbt
+max_line_length = 100
+# AM04 rejects every `select *`, which is all a bronze model is.
+# ST06 would reorder select lists that are grouped by meaning.
+# AL05 misses that DuckDB can use a table's alias as one value, `list(t)`.
+exclude_rules = AM04, ST06, AL05
+
+[sqlfluff:templater:dbt]
+project_dir = ./
+profiles_dir = ./
+profile = quiescent
+target = local
+
+[sqlfluff:indentation]
+template_blocks_indent = false
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
+
+# `week`, `users` and `day` are what the columns hold.
+[sqlfluff:rules:references.keywords]
+unquoted_identifiers_policy = none

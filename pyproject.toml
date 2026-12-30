@@ -1,0 +1,20 @@
+[project]
+name = "quiescent-dbt"
+version = "0.1.0"
+description = "Turns Quiescent's usage data into weekly totals, in DuckDB"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt-duckdb>=1.11,<2",
+    "duckdb>=1.5,<2",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+lint = [
+    "black>=26.12",
+    "pre-commit>=4",
+    "sqlfluff>=4.4.0",
+    "sqlfluff-templater-dbt>=4.4.0",
+]

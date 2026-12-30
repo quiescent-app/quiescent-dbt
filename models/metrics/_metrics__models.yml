@@ -1,0 +1,61 @@
+models:
+  - name: metrics__weekly_totals
+    description: One row per finished week. Saves to readings_finished are empty if only 1 to 4 users were active.
+    columns:
+      - name: week
+        data_tests: [unique, not_null]
+      - name: new_users
+      - name: total_users
+        description: Open accounts that had signed up by the end of the week.
+      - name: active_users
+        description: Users who saved, opened or highlighted something.
+      - name: saves
+      - name: readings_opened
+      - name: highlights
+      - name: notes
+      - name: readings_finished
+
+  - name: metrics__weekly_targets
+    description: One row per PRD target and week. A week appears once everyone in it has had 7 days.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "target || ' ' || week"
+    columns:
+      - name: target
+        description: activated, opened, annotated or reopened.
+      - name: goal
+        description: Share the PRD aims for. Empty for opened, which has none.
+      - name: week
+        description: Week the 7 days started in.
+        data_tests: [not_null]
+      - name: counted
+      - name: met
+
+  - name: metrics__retention
+    description: One row per sign-up week and week since.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "signup_week || ' ' || weeks_since_signup"
+    columns:
+      - name: signup_week
+        data_tests: [not_null]
+      - name: weeks_since_signup
+        description: 0 is the sign-up week itself.
+      - name: users
+      - name: active_users
+
+  - name: metrics__domains
+    description: One row per site people save from, over all weeks whose saves are shown.
+    columns:
+      - name: domain
+        data_tests: [unique, not_null]
+      - name: saves
+      - name: users
+
+  - name: metrics__report
+    description: One row, exactly what metrics__export publishes. The test on it runs first.
+
+  - name: metrics__export
+    description: Writes the report to metrics.json, the only file people read.

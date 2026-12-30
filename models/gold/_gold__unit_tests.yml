@@ -1,0 +1,265 @@
+unit_tests:
+  - name: third_save_must_come_within_7_days_of_signing_up
+    model: gold__dim_users
+    given:
+      - input: ref('silver__users')
+        format: sql
+        rows: |
+          select *, timestamp '2026-03-04 10:00' as signed_up_at
+          from (values ('in time'), ('too late'), ('no saves')) as t (user_id)
+      - input: ref('silver__readings')
+        format: sql
+        rows: |
+          select * from (values
+            ('in time', timestamp '2026-03-04 10:01'),
+            ('in time', timestamp '2026-03-05 10:00'),
+            ('in time', timestamp '2026-03-11 09:59:59'),
+            ('too late', timestamp '2026-03-04 10:01'),
+            ('too late', timestamp '2026-03-05 10:00'),
+            ('too late', timestamp '2026-03-11 10:00')
+          ) as t (user_id, saved_at)
+    expect:
+      rows:
+        - {user_id: in time, signup_week: 2026-03-02, is_activated: true}
+        - {user_id: too late, signup_week: 2026-03-02, is_activated: false}
+        - {user_id: no saves, signup_week: 2026-03-02, is_activated: false}
+
+  - name: week_is_finished_on_monday
+    model: gold__dim_weeks
+    overrides:
+      vars: {as_of: "2026-03-16 00:00:00"}
+    given:
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: |
+          select unnest([date '2026-03-02', date '2026-03-16']) as signup_week
+    expect:
+      rows:
+        - {week: 2026-03-02}
+        - {week: 2026-03-09}
+
+  - name: week_is_not_finished_on_sunday
+    model: gold__dim_weeks
+    overrides:
+      vars: {as_of: "2026-03-15 23:59:59"}
+    given:
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: select date '2026-03-02' as signup_week
+    expect:
+      rows:
+        - {week: 2026-03-02}
+
+  - name: opening_must_come_within_7_days_of_saving
+    model: gold__fact_save
+    given:
+      - input: ref('silver__readings')
+        format: sql
+        rows: |
+          select
+            *,
+            'ann' as user_id,
+            'news.example' as domain,
+            'reading' as shelf,
+            timestamp '2026-03-02 10:00' as saved_at
+          from (values ('in time'), ('too late'), ('never')) as t (reading_id)
+      - input: ref('silver__visits')
+        format: sql
+        rows: |
+          select *, [opened_at::date] as active_days, 50 as progress_after
+          from (values
+            ('in time', timestamp '2026-03-09 09:59:59'),
+            ('in time', timestamp '2026-03-20 10:00'),
+            ('too late', timestamp '2026-03-09 10:00')
+          ) as t (reading_id, opened_at)
+      - input: ref('silver__annotations')
+        format: sql
+        rows: select 'none' as reading_id, timestamp '2026-03-02 10:00' as annotated_at
+    expect:
+      rows:
+        - {reading_id: in time, first_opened_at: "2026-03-09 09:59:59", is_opened_in_7_days: true}
+        - {reading_id: too late, first_opened_at: "2026-03-09 10:00:00", is_opened_in_7_days: false}
+        - {reading_id: never, first_opened_at: null, is_opened_in_7_days: false}
+
+  - name: highlight_must_come_within_7_days_of_opening
+    model: gold__fact_save
+    given:
+      - input: ref('silver__readings')
+        format: sql
+        rows: |
+          select
+            *,
+            'ann' as user_id,
+            'news.example' as domain,
+            'reading' as shelf,
+            timestamp '2026-03-01 10:00' as saved_at
+          from (values ('in time'), ('too late'), ('no highlight')) as t (reading_id)
+      - input: ref('silver__visits')
+        format: sql
+        rows: |
+          select
+            *,
+            timestamp '2026-03-02 10:00' as opened_at,
+            [date '2026-03-02'] as active_days,
+            50 as progress_after
+          from (values ('in time'), ('too late'), ('no highlight')) as t (reading_id)
+      - input: ref('silver__annotations')
+        format: sql
+        rows: |
+          select * from (values
+            ('in time', timestamp '2026-03-09 09:59:59'),
+            ('in time', timestamp '2026-03-20 10:00'),
+            ('too late', timestamp '2026-03-09 10:00')
+          ) as t (reading_id, annotated_at)
+    expect:
+      rows:
+        - {reading_id: in time, is_annotated_in_7_days: true}
+        - {reading_id: too late, is_annotated_in_7_days: false}
+        - {reading_id: no highlight, is_annotated_in_7_days: false}
+
+  - name: reopening_means_a_later_day_up_to_7_days_on
+    model: gold__fact_save
+    given:
+      - input: ref('silver__readings')
+        format: sql
+        rows: |
+          select
+            *,
+            'ann' as user_id,
+            'news.example' as domain,
+            'reading' as shelf,
+            timestamp '2026-03-01 10:00' as saved_at
+          from (values
+            ('page refresh'), ('next day'), ('same visit read on'), ('day 7'), ('day 8')
+          ) as t (reading_id)
+      - input: ref('silver__visits')
+        format: sql
+        rows: |
+          select *, active_days[1]::timestamp as opened_at, 50 as progress_after
+          from (values
+            ('page refresh', [date '2026-03-02']),
+            ('page refresh', [date '2026-03-02']),
+            ('next day', [date '2026-03-02']),
+            ('next day', [date '2026-03-03']),
+            ('same visit read on', [date '2026-03-02', date '2026-03-05']),
+            ('day 7', [date '2026-03-02']),
+            ('day 7', [date '2026-03-09']),
+            ('day 8', [date '2026-03-02']),
+            ('day 8', [date '2026-03-10'])
+          ) as t (reading_id, active_days)
+      - input: ref('silver__annotations')
+        format: sql
+        rows: select 'none' as reading_id, timestamp '2026-03-02 10:00' as annotated_at
+    expect:
+      rows:
+        - {reading_id: page refresh, is_reopened_in_7_days: false}
+        - {reading_id: next day, is_reopened_in_7_days: true}
+        - {reading_id: same visit read on, is_reopened_in_7_days: true}
+        - {reading_id: day 7, is_reopened_in_7_days: true}
+        - {reading_id: day 8, is_reopened_in_7_days: false}
+
+  - name: finishing_means_reaching_the_end_or_the_finished_shelf
+    model: gold__fact_save
+    given:
+      - input: ref('silver__readings')
+        format: sql
+        rows: |
+          select
+            *,
+            'ann' as user_id,
+            'news.example' as domain,
+            timestamp '2026-03-01 10:00' as saved_at
+          from (values
+            ('reached the end', 'finished'),
+            ('read twice', 'finished'),
+            ('back on the reading shelf', 'reading'),
+            ('opened again later', 'finished'),
+            ('never opened', 'finished'),
+            ('marked by hand', 'finished'),
+            ('half way', 'reading')
+          ) as t (reading_id, shelf)
+      - input: ref('silver__visits')
+        format: sql
+        rows: |
+          select *, active_days[1]::timestamp as opened_at
+          from (values
+            ('reached the end', [date '2026-03-02'], 40),
+            ('reached the end', [date '2026-03-04', date '2026-03-05'], 100),
+            ('read twice', [date '2026-03-02'], 100),
+            ('read twice', [date '2026-03-09'], 100),
+            ('back on the reading shelf', [date '2026-03-02'], 100),
+            ('opened again later', [date '2026-03-02'], 90),
+            ('opened again later', [date '2026-03-16'], 20),
+            ('opened again later', [date '2026-03-23'], 90),
+            ('marked by hand', [date '2026-03-02'], 60),
+            ('marked by hand', [date '2026-03-03'], 80),
+            ('half way', [date '2026-03-02'], 50)
+          ) as t (reading_id, active_days, progress_after)
+      - input: ref('silver__annotations')
+        format: sql
+        rows: select 'none' as reading_id, timestamp '2026-03-02 10:00' as annotated_at
+    expect:
+      rows:
+        - {reading_id: reached the end, finished_on: 2026-03-05}
+        - {reading_id: read twice, finished_on: 2026-03-02}
+        - {reading_id: back on the reading shelf, finished_on: 2026-03-02}
+        - {reading_id: opened again later, finished_on: 2026-03-02}
+        - {reading_id: never opened, finished_on: null}
+        - {reading_id: marked by hand, finished_on: 2026-03-03}
+        - {reading_id: half way, finished_on: null}
+
+  - name: any_action_makes_a_user_active
+    model: gold__fact_user_week
+    given:
+      - input: ref('gold__fact_save')
+        format: sql
+        rows: |
+          select * from (values
+            ('saver', timestamp '2026-03-08 23:59:59', null),
+            ('finisher', timestamp '2026-03-02 00:00', date '2026-03-09')
+          ) as t (user_id, saved_at, finished_on)
+      - input: ref('silver__visits')
+        format: sql
+        rows: |
+          select * from (values
+            ('opener', 'a', [date '2026-03-02']),
+            ('finisher', 'b', [date '2026-03-09'])
+          ) as t (user_id, reading_id, active_days)
+      - input: ref('silver__annotations')
+        format: sql
+        rows: |
+          select * from (values
+            ('highlighter', timestamp '2026-03-04 10:00', false),
+            ('highlighter', timestamp '2026-03-04 10:00', true)
+          ) as t (user_id, annotated_at, has_note)
+    expect:
+      rows:
+        - {user_id: saver, week: 2026-03-02, saves: 1, readings_opened: 0, highlights: 0, notes: 0, readings_finished: 0}
+        - {user_id: finisher, week: 2026-03-02, saves: 1, readings_opened: 0, highlights: 0, notes: 0, readings_finished: 0}
+        - {user_id: finisher, week: 2026-03-09, saves: 0, readings_opened: 1, highlights: 0, notes: 0, readings_finished: 1}
+        - {user_id: opener, week: 2026-03-02, saves: 0, readings_opened: 1, highlights: 0, notes: 0, readings_finished: 0}
+        - {user_id: highlighter, week: 2026-03-02, saves: 0, readings_opened: 0, highlights: 2, notes: 1, readings_finished: 0}
+
+  - name: visit_read_on_next_week_counts_in_both_and_a_refresh_once
+    model: gold__fact_user_week
+    given:
+      - input: ref('gold__fact_save')
+        format: sql
+        rows: |
+          select 'ann' as user_id, timestamp '2026-02-23 10:00' as saved_at, null::date as finished_on
+      - input: ref('silver__visits')
+        format: sql
+        rows: |
+          select * from (values
+            ('ann', 'a', [date '2026-03-02', date '2026-03-03', date '2026-03-09']),
+            ('ann', 'a', [date '2026-03-02'])
+          ) as t (user_id, reading_id, active_days)
+      - input: ref('silver__annotations')
+        format: sql
+        rows: |
+          select 'ann' as user_id, timestamp '2026-02-23 10:00' as annotated_at, false as has_note
+    expect:
+      rows:
+        - {week: 2026-02-23, readings_opened: 0}
+        - {week: 2026-03-02, readings_opened: 1}
+        - {week: 2026-03-09, readings_opened: 1}

@@ -1,0 +1,52 @@
+models:
+  - name: gold__dim_users
+    description: One row per user.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: signed_up_at
+      - name: signup_week
+      - name: is_activated
+        description: Saved 3 or more articles in the first 7 days.
+
+  - name: gold__dim_weeks
+    description: One row per finished week, from the first sign-up on. A week is named by its Monday.
+    columns:
+      - name: week
+        data_tests: [unique, not_null]
+
+  - name: gold__fact_save
+    description: One row per saved article, with what its reader did next.
+    columns:
+      - name: reading_id
+        data_tests: [unique, not_null]
+      - name: user_id
+      - name: domain
+      - name: saved_at
+      - name: first_opened_at
+      - name: is_opened_in_7_days
+        description: Within 7 days of saving.
+      - name: is_annotated_in_7_days
+        description: Within 7 days of first opening.
+      - name: is_reopened_in_7_days
+        description: Read on a later day, up to 7 days after the first one.
+      - name: finished_on
+        description: First day the reader got furthest in an article they finished. Null if they never opened it.
+
+  - name: gold__fact_user_week
+    description: One row per user and week in which they saved, opened or highlighted something.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "user_id || ' ' || week"
+    columns:
+      - name: user_id
+      - name: week
+        data_tests: [not_null]
+      - name: saves
+      - name: readings_opened
+        description: Different articles, so a page refresh does not count twice.
+      - name: highlights
+      - name: notes
+        description: Highlights that carry a note.
+      - name: readings_finished

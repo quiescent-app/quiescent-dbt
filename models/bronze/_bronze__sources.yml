@@ -1,0 +1,10 @@
+sources:
+  - name: raw
+    description: The files quiescent-data-pipelines writes once a day.
+    config:
+      external_location: "read_parquet('{{ env_var('QUIESCENT_RAW', 'data/sample') }}/{name}.parquet')"
+    tables:
+      - name: users
+      - name: reader_resources
+      - name: reader_sessions
+      - name: reader_annotations
