@@ -104,8 +104,8 @@ Your numbers can differ. Ask whether they make sense: `note_writers` can never b
 
 The page never shows what people did in a week with 1 to 4 active users
 ([why](adr/0001-only-totals-leave-the-daily-job.md)). `is_hidden` takes care of that, and for most columns it is
-enough. The size of the group counts, not how many of them did something. "2 of 29 people came back" may be shown,
-because nobody can tell which two.
+enough. The size of the group counts, not how many people in it did something. "2 of 29 people came back" may be
+shown, because nobody can tell which two.
 
 Our figure needs more, because of the number next to it. The page also shows how many notes were written. With one
 note writer, that number says what this one person did. So we hide our figure when 1 to 4 readers wrote a note.
@@ -205,7 +205,7 @@ figure takes two pull requests:
    `docs/`. People can see this change, so it needs before and after screenshots, and approval from the project
    owner before the merge.
 
-Make the new sample in the folder of quiescent-dbt. After that, `make demo` shows your figure.
+Make the new sample in the folder of quiescent-dbt. After that, `make demo` in quiescent-dashboard shows your figure.
 
 ```bash
 git switch main
@@ -224,9 +224,9 @@ prefers-color-scheme: light", then "Capture full size screenshot". Do the same w
 ## If your figure needs its own model
 
 A row per site, or per group of new users, does not fit in `metrics__weekly_totals`. The steps stay the same, but you
-touch more places:
+touch more places. The first five are in `models/metrics`:
 
-1. `models/metrics/metrics__<name>.sql`. Copy the closest model.
+1. `metrics__<name>.sql`. Copy the closest model.
    [`metrics__domains.sql`](../models/metrics/metrics__domains.sql) is the shortest, and its last line leaves out
    groups of fewer than 5 people.
 2. `_metrics__models.yml`: a description that starts with "One row per", and a `unique` test on the column that tells
