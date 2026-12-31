@@ -21,6 +21,10 @@ flowchart TD
 | [quiescent-dbt](https://github.com/quiescent-app/quiescent-dbt) | Decide what each figure means and work it out | SQL | `make build` |
 | [quiescent-dashboard](https://github.com/quiescent-app/quiescent-dashboard) | Show the figures | Python, HTML, JavaScript | `make demo` |
 
+The code and guide of quiescent-data-pipelines are not on `main` until its
+[pull request 1](https://github.com/quiescent-app/quiescent-data-pipelines/pull/1) is merged. Until then, run
+`git switch feat/mark/extract-from-neon` after cloning it.
+
 ## Two rules shape everything
 
 - **Readers' text never leaves the database.** The pipeline copies ids, dates, counts, lengths and site names.
