@@ -3,7 +3,7 @@
 Turns Quiescent's usage data into the weekly figures behind
 [quiescent-dashboard](https://github.com/quiescent-app/quiescent-dashboard).
 [quiescent-data-pipelines](https://github.com/quiescent-app/quiescent-data-pipelines) copies the data from
-the app's database, then runs this project, once a day.
+the app's database, then runs this project.
 
 Only totals leave the daily job. [Why](docs/adr/0001-only-totals-leave-the-daily-job.md).
 What each word means: [GLOSSARY.md](GLOSSARY.md).

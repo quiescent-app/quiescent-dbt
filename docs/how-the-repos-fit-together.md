@@ -1,7 +1,7 @@
 # How the three data repos fit together
 
-Once a day, a job copies usage data out of the app's database, turns it into weekly totals, and publishes one
-file. The dashboard on your laptop reads that file.
+Each time the daily job runs, it copies usage data out of the app's database, turns it into weekly totals, and
+publishes one file. The dashboard on your laptop reads that file.
 
 ```mermaid
 flowchart TD
