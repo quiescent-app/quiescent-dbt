@@ -8,6 +8,9 @@ the app's database, then runs this project, once a day.
 Only totals leave the daily job. [Why](docs/adr/0001-only-totals-leave-the-daily-job.md).
 What each word means: [GLOSSARY.md](GLOSSARY.md).
 
+**New here?** Start with [getting started](docs/getting-started.md), or see
+[how the three data repos fit together](docs/how-the-repos-fit-together.md).
+
 ## Run it
 
 1. `make setup`
