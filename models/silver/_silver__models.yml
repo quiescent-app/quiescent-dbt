@@ -1,0 +1,56 @@
+models:
+  - name: silver__users
+    description: One row per user. Team accounts are left out.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: signed_up_at
+        description: UTC, like every time in this project.
+        data_tests: [not_null]
+
+  - name: silver__readings
+    description: One row per saved article, deleted ones included. The welcome guide is left out.
+    columns:
+      - name: reading_id
+        data_tests: [unique, not_null]
+      - name: user_id
+      - name: source_type
+      - name: domain
+        description: Empty for a PDF.
+      - name: shelf
+        description: Where the article is now, not_started, reading or finished.
+      - name: word_count
+      - name: saved_at
+        data_tests: [not_null]
+      - name: deleted_on
+        description: Day the extract first missed the article. Empty while it exists.
+
+  - name: silver__visits
+    description: One row per visit to a reading.
+    columns:
+      - name: visit_id
+        data_tests: [unique, not_null]
+      - name: user_id
+      - name: reading_id
+      - name: opened_at
+        data_tests: [not_null]
+      - name: active_days
+        description: Day of opening, plus each later day the reader read on in the same visit.
+        data_tests: [not_null]
+      - name: progress_before
+        description: Percent of the article above the reader when the visit began.
+      - name: progress_after
+
+  - name: silver__annotations
+    description: One row per highlight, with or without a note.
+    columns:
+      - name: annotation_id
+        data_tests: [unique, not_null]
+      - name: user_id
+      - name: reading_id
+      - name: highlight_length
+      - name: note_length
+      - name: has_note
+        description: True also for a highlight that got its note later, which the app still calls a highlight.
+      - name: annotated_at
+        data_tests: [not_null]

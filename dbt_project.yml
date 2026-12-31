@@ -1,0 +1,33 @@
+name: quiescent
+version: "1.0.0"
+config-version: 2
+profile: quiescent
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # A figure about fewer people than this could describe one of them, so it
+  # never leaves the daily job.
+  min_users: 5
+
+models:
+  quiescent:
+    bronze:
+      +schema: bronze
+      +materialized: view
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+    metrics:
+      +schema: metrics
+      +materialized: table
+
+# The daily job's log is public. dbt prints how many rows fail a test, which
+# could be the number of users, so a failing test always reports 1.
+data_tests:
+  quiescent:
+    +fail_calc: least(count(*), 1)

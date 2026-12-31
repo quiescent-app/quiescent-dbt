@@ -1,0 +1,193 @@
+unit_tests:
+  - name: quiet_weeks_show_zero_and_small_weeks_hide_what_people_did
+    model: metrics__weekly_totals
+    given:
+      - input: ref('gold__dim_weeks')
+        format: sql
+        rows: |
+          select unnest([date '2026-03-02', date '2026-03-09', date '2026-03-16']) as week
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: |
+          select 'early ' || i as user_id, date '2026-03-02' as signup_week from range(5) as t (i)
+          union all
+          select 'late', date '2026-03-16'
+          union all
+          select 'running week', date '2026-03-23'
+      - input: ref('gold__fact_user_week')
+        format: sql
+        rows: |
+          select
+            'early ' || i as user_id,
+            date '2026-03-02' as week,
+            5 as saves,
+            4 as readings_opened,
+            3 as highlights,
+            2 as notes,
+            1 as readings_finished
+          from range(5) as t (i)
+          union all
+          select 'early ' || i, date '2026-03-16', 5, 4, 3, 2, 1 from range(4) as t (i)
+          union all
+          select 'running week', date '2026-03-23', 5, 4, 3, 2, 1
+    expect:
+      rows:
+        - {week: 2026-03-02, new_users: 5, total_users: 5, active_users: 5, saves: 25, readings_opened: 20, highlights: 15, notes: 10, readings_finished: 5}
+        - {week: 2026-03-09, new_users: 0, total_users: 5, active_users: 0, saves: 0, readings_opened: 0, highlights: 0, notes: 0, readings_finished: 0}
+        - {week: 2026-03-16, new_users: 1, total_users: 6, active_users: 4, saves: null, readings_opened: null, highlights: null, notes: null, readings_finished: null}
+
+  - name: activation_hides_small_weeks_and_waits_7_days
+    model: metrics__weekly_targets
+    given:
+      - input: ref('gold__dim_weeks')
+        format: sql
+        rows: |
+          select unnest([date '2026-03-02', date '2026-03-09', date '2026-03-16']) as week
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: |
+          select 'shown ' || i as user_id, date '2026-03-02' as signup_week, i <= 3 as is_activated
+          from range(5) as t (i)
+          union all
+          select 'only 4 ' || i, date '2026-03-09', true from range(4) as t (i)
+          union all
+          select 'too new ' || i, date '2026-03-16', true from range(5) as t (i)
+      - input: ref('gold__fact_save')
+        format: sql
+        rows: |
+          select
+            'none' as user_id,
+            timestamp '2026-03-02' as saved_at,
+            null::timestamp as first_opened_at,
+            false as is_opened_in_7_days,
+            false as is_annotated_in_7_days,
+            false as is_reopened_in_7_days
+          where false
+    expect:
+      rows:
+        - {target: activated, goal: 0.6, week: 2026-03-02, counted: 5, met: 4}
+
+  - name: opened_and_annotated_count_articles_but_reopened_counts_readers
+    model: metrics__weekly_targets
+    given:
+      - input: ref('gold__dim_weeks')
+        format: sql
+        rows: |
+          select unnest([date '2026-03-02', date '2026-03-09', date '2026-03-16']) as week
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: |
+          select 'none' as user_id, date '2026-03-02' as signup_week, false as is_activated
+          where false
+      - input: ref('gold__fact_save')
+        format: sql
+        rows: |
+          -- Five readers save two articles each and open them a week later,
+          select
+            'reader ' || (i % 5) as user_id,
+            timestamp '2026-03-02 10:00' as saved_at,
+            timestamp '2026-03-09 09:00' as first_opened_at,
+            i < 9 as is_opened_in_7_days,
+            i < 7 as is_annotated_in_7_days,
+            i in (0, 5, 6) as is_reopened_in_7_days
+          from range(10) as t (i)
+          union all
+          -- and one of them saves an article that stays closed.
+          select 'reader 0', timestamp '2026-03-02 10:00', null, false, false, false
+    expect:
+      rows:
+        - {target: opened, goal: null, week: 2026-03-02, counted: 11, met: 9}
+        - {target: annotated, goal: 0.5, week: 2026-03-09, counted: 10, met: 7}
+        - {target: reopened, goal: 0.4, week: 2026-03-09, counted: 5, met: 2}
+
+  - name: many_saves_by_few_users_stay_hidden
+    model: metrics__weekly_targets
+    given:
+      - input: ref('gold__dim_weeks')
+        format: sql
+        rows: select unnest([date '2026-03-02', date '2026-03-09']) as week
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: |
+          select 'none' as user_id, date '2026-03-02' as signup_week, false as is_activated
+          where false
+      - input: ref('gold__fact_save')
+        format: sql
+        rows: |
+          select
+            'reader ' || (i % 4) as user_id,
+            timestamp '2026-03-02 10:00' as saved_at,
+            timestamp '2026-03-02 11:00' as first_opened_at,
+            true as is_opened_in_7_days,
+            true as is_annotated_in_7_days,
+            true as is_reopened_in_7_days
+          from range(40) as t (i)
+    expect:
+      rows: []
+
+  - name: retention_shows_empty_weeks_but_hides_small_groups
+    model: metrics__retention
+    given:
+      - input: ref('gold__dim_weeks')
+        format: sql
+        rows: select unnest([date '2026-03-02', date '2026-03-09']) as week
+      - input: ref('gold__dim_users')
+        format: sql
+        rows: |
+          select 'early ' || i as user_id, date '2026-03-02' as signup_week from range(5) as t (i)
+          union all
+          select 'only 4 ' || i, date '2026-03-09' from range(4) as t (i)
+      - input: ref('gold__fact_user_week')
+        format: sql
+        rows: |
+          select * from (values
+            ('early 0', date '2026-03-02'),
+            ('early 1', date '2026-03-02'),
+            ('early 1', date '2026-03-16'),
+            ('only 4 0', date '2026-03-09')
+          ) as t (user_id, week)
+    expect:
+      rows:
+        - {signup_week: 2026-03-02, weeks_since_signup: 0, users: 5, active_users: 2}
+        - {signup_week: 2026-03-02, weeks_since_signup: 1, users: 5, active_users: 0}
+
+  - name: sites_need_5_people_and_skip_weeks_with_hidden_activity
+    model: metrics__domains
+    given:
+      - input: ref('metrics__weekly_totals')
+        format: sql
+        rows: |
+          select * from (values
+            (date '2026-03-02', 20), (date '2026-03-09', null)
+          ) as t (week, saves)
+      - input: ref('gold__fact_save')
+        format: sql
+        rows: |
+          select 'popular.example' as domain, 'user ' || (i % 5) as user_id, timestamp '2026-03-08 23:59' as saved_at
+          from range(6) as t (i)
+          union all
+          select 'popular.example', 'hidden week', timestamp '2026-03-09 00:00'
+          union all
+          select 'popular.example', 'running week', timestamp '2026-03-16 00:00'
+          union all
+          select 'one-fan.example', 'user 0', timestamp '2026-03-02 10:00' from range(9)
+          union all
+          select null, 'pdf reader ' || i, timestamp '2026-03-02 10:00' from range(5) as t (i)
+    expect:
+      rows:
+        - {domain: popular.example, saves: 6, users: 5}
+
+  - name: report_of_a_new_product_has_empty_lists
+    model: metrics__report
+    given:
+      - input: ref('metrics__weekly_totals')
+        rows: []
+      - input: ref('metrics__weekly_targets')
+        rows: []
+      - input: ref('metrics__retention')
+        rows: []
+      - input: ref('metrics__domains')
+        rows: []
+    expect:
+      rows:
+        - {weekly_totals: "[]", weekly_targets: "[]", retention: "[]", domains: "[]"}

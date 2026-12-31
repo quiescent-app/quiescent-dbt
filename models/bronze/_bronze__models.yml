@@ -1,0 +1,34 @@
+# The four files describe one moment, so an orphan means they come from different runs.
+models:
+  - name: bronze__users
+    description: One row per open account.
+
+  - name: bronze__reader_resources
+    description: One row per saved article, deleted ones included.
+    columns:
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze__users')
+                field: id
+
+  - name: bronze__reader_sessions
+    description: One row per visit to an article.
+    columns:
+      - name: resource_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze__reader_resources')
+                field: id
+
+  - name: bronze__reader_annotations
+    description: One row per highlight, with or without a note.
+    columns:
+      - name: resource_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('bronze__reader_resources')
+                field: id

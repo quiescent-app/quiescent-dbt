@@ -1,0 +1,88 @@
+unit_tests:
+  - name: team_accounts_are_left_out
+    model: silver__users
+    given:
+      - input: ref('bronze__users')
+        format: sql
+        rows: |
+          select * from (values
+            ('ann', timestamptz '2026-03-04 23:30:00-05', false),
+            ('team', timestamptz '2026-03-04 10:00:00+00', true)
+          ) as t (id, created_at, is_internal)
+    expect:
+      rows:
+        - {user_id: ann, signed_up_at: "2026-03-05 04:30:00"}
+
+  - name: deleted_readings_stay_but_guide_and_team_go
+    model: silver__readings
+    given:
+      - input: ref('silver__users')
+        format: sql
+        rows: select 'ann' as user_id
+      - input: ref('bronze__reader_resources')
+        format: sql
+        rows: |
+          select
+            *,
+            'url' as source_type,
+            'news.example' as source_domain,
+            'reading' as status,
+            100 as word_count,
+            timestamptz '2026-03-04 10:00:00+00' as created_at
+          from (values
+            ('kept', 'ann', false, null),
+            ('deleted', 'ann', false, date '2026-03-09'),
+            ('guide', 'ann', true, null),
+            ('team', 'team', false, null)
+          ) as t (id, user_id, is_welcome_guide, deleted_on)
+    expect:
+      rows:
+        - {reading_id: kept, user_id: ann, deleted_on: null}
+        - {reading_id: deleted, user_id: ann, deleted_on: 2026-03-09}
+
+  - name: visits_to_the_guide_are_left_out
+    model: silver__visits
+    given:
+      - input: ref('silver__readings')
+        format: sql
+        rows: select 'article' as reading_id
+      - input: ref('bronze__reader_sessions')
+        format: sql
+        rows: |
+          select
+            *,
+            'ann' as user_id,
+            10 as initial_progress,
+            40 as progress,
+            timestamptz '2026-03-04 10:00:00+00' as created_at,
+            [date '2026-03-04'] as active_days
+          from (values ('one', 'article'), ('two', 'guide')) as t (id, resource_id)
+    expect:
+      rows:
+        - {visit_id: one, reading_id: article, progress_before: 10, progress_after: 40}
+
+  - name: highlight_with_a_later_note_has_a_note
+    model: silver__annotations
+    given:
+      - input: ref('silver__readings')
+        format: sql
+        rows: select 'article' as reading_id
+      - input: ref('bronze__reader_annotations')
+        format: sql
+        rows: |
+          select
+            *,
+            'ann' as user_id,
+            20 as highlight_length,
+            timestamptz '2026-03-04 10:00:00+00' as created_at
+          from (values
+            ('plain', 'article', 'highlight', null),
+            ('note', 'article', 'note', 5),
+            ('later note', 'article', 'highlight', 5),
+            ('guide', 'guide', 'highlight', null)
+          ) as t (id, resource_id, kind, note_length)
+    expect:
+      rows:
+        - {annotation_id: plain, has_note: false}
+        - {annotation_id: note, has_note: true}
+        - {annotation_id: later note, has_note: true}
