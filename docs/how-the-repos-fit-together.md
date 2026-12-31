@@ -62,39 +62,39 @@ first and your second issue, [review a data change](#review-a-data-change).
 
 ### Developer who likes data
 
-1. {{A1}}. How to pin down a rule with examples before you write the SQL.
-2. {{A2}}. What happens to a table when its columns change over time. It needs Docker.
-3. {{C1}}. How to count different days instead of rows. Do the practice in
+1. [Count www.site and site as one site](https://github.com/quiescent-app/quiescent-dbt/issues/6). How to pin down a rule with examples before you write the SQL.
+2. [Make a column leave the files when we stop copying it](https://github.com/quiescent-app/quiescent-data-pipelines/issues/4). What happens to a table when its columns change over time. It needs Docker.
+3. [Show how many days a week people come back](https://github.com/quiescent-app/quiescent-dbt/issues/9). How to count different days instead of rows. Do the practice in
    [Add a figure, step by step](add-a-figure.md) first.
 
 ### Developer who likes the web page
 
-1. With a Windows laptop: {{A9}}. Why one command works in one shell and fails in another. Without one: {{A8}}, in
+1. With a Windows laptop: [Make "make demo" work on Windows](https://github.com/quiescent-app/quiescent-dashboard/issues/6). Why one command works in one shell and fails in another. Without one: [Save an article once, even when its link carries tracking tags](https://github.com/quiescent-app/quiescent/issues/199), in
    the app repo. Why figures are only as good as the rows behind them.
-2. {{A4}}. Why a share changes in points, not in percent. It waits for {{A3}}. If that is not merged yet, do 3 first.
-3. {{A11}}. How a test drives a real browser.
+2. [Compare each number with the week before or with its goal](https://github.com/quiescent-app/quiescent-dashboard/issues/4). Why a share changes in points, not in percent. It waits for [Say what each number is based on](https://github.com/quiescent-app/quiescent-dashboard/issues/3). If that is not merged yet, do 3 first.
+3. [Test the page in a real browser, and take its two pictures with one command](https://github.com/quiescent-app/quiescent-dashboard/issues/7). How a test drives a real browser.
 
 ### Designer
 
-1. {{A5}}. Why a figure needs one name and one meaning before people compare it.
-2. {{A3}}. Why a percentage of a small group jumps when two people change.
-3. {{A12}}. How an empty screen can explain itself. It waits for the command `make demo SAMPLE=first-weeks`, which
+1. [Two different charts are both called "Opened"](https://github.com/quiescent-app/quiescent-dashboard/issues/5). Why a figure needs one name and one meaning before people compare it.
+2. [Say what each number is based on](https://github.com/quiescent-app/quiescent-dashboard/issues/3). Why a percentage of a small group jumps when two people change.
+3. [Design the first weeks, when most charts are empty](https://github.com/quiescent-app/quiescent-dashboard/issues/8). How an empty screen can explain itself. It waits for the command `make demo SAMPLE=first-weeks`, which
    [this pull request](https://github.com/quiescent-app/quiescent-dashboard/pull/10) adds.
 
 ### Product manager
 
-1. One of you takes {{A6}}: how to spot one word with two meanings. The other takes {{A7}}: how a goal becomes a rule
+1. One of you takes [Check the glossary against the PRD](https://github.com/quiescent-app/quiescent-dbt/issues/7): how to spot one word with two meanings. The other takes [Check the four targets and their goals against the PRD](https://github.com/quiescent-app/quiescent-dbt/issues/8): how a goal becomes a rule
    that gives one number. Both need edit rights on the PRD. Then each reviews the other's.
-2. Together: {{A10}}. Why we copy only what a figure needs. A developer then removes what you drop.
-3. {{C5}}, with a developer. How one sentence from the PRD becomes a count that a test can check. Or {{C6}}. What a
+2. Together: [Decide which of the six unused columns to keep, and remove the rest](https://github.com/quiescent-app/quiescent-data-pipelines/issues/5). Why we copy only what a figure needs. A developer then removes what you drop.
+3. [Choose the North Star figure and show it first](https://github.com/quiescent-app/quiescent-dbt/issues/13), with a developer. How one sentence from the PRD becomes a count that a test can check. Or [Rank the PRD's goals that nobody can measure yet](https://github.com/quiescent-app/quiescent-dbt/issues/14). What a
    browser extension may do with data about its users.
 
 ### Everyone
 
-{{B1}} is our shared project. You learn what has to be in place before a job may touch real data with nobody watching.
-It waits for {{A10}}.
+[Production setup and the first real run](https://github.com/quiescent-app/quiescent-data-pipelines/issues/7) is our shared project. You learn what has to be in place before a job may touch real data with nobody watching.
+It waits for [Decide which of the six unused columns to keep, and remove the rest](https://github.com/quiescent-app/quiescent-data-pipelines/issues/5).
 
-{{B2}} prepares for it. It can also be the first issue of a developer who has Docker. You learn how a login can call
+[Rehearse the database step on your laptop](https://github.com/quiescent-app/quiescent-data-pipelines/issues/8) prepares for it. It can also be the first issue of a developer who has Docker. You learn how a login can call
 four functions and still read no table.
 
 ## Review a data change

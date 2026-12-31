@@ -106,41 +106,20 @@ Your numbers can differ. Ask whether they make sense: `note_writers` can never b
 ## 5. Ask whether it could describe one person
 
 The page never shows what people did in a week with 1 to 4 active users
-([why](adr/0001-only-totals-leave-the-daily-job.md)). `is_hidden` takes care of that, and for most columns it is
-enough. The size of the group counts, not how many people in it did something. "2 of 29 people came back" may be
-shown, because nobody can tell which two.
-
-Our figure needs more, because of the number next to it. The page also shows how many notes were written. With one
-note writer, that number says what this one person did. So we hide our figure when 1 to 4 readers wrote a note.
-
-This goes further than [our decision](adr/0001-only-totals-leave-the-daily-job.md), which counts everyone who was
-active. Ask in your issue before you do the same.
-
-Write the example first. In the same unit test, under `given`, change `2 as notes` to `i as notes`. `i` runs from 0
-to 4, so the five readers now write 0, 1, 2, 3 and 4 notes. Together that is still 10, but only four of them wrote
-any. So change `note_writers: 5` to `note_writers: null`, and run the command from step 3. It fails:
+([why](adr/0001-only-totals-leave-the-daily-job.md)). `is_hidden` takes care of that. See how the test guards it: in
+the line you just added, put `true` in place of `not activity.is_hidden`, and run the command from step 3. It fails:
 
 ```text
 actual differs from expected:
 
 @@ ,week      ,new_users,...,notes,note_writers,readings_finished
-→  ,2026-03-02,5        ,...,10   ,NULL→4      ,5
+→  ,2026-03-16,1        ,...,NULL ,NULL→4      ,NULL
 ```
 
-`NULL→4` means that the test expects nothing and the SQL says 4. In the last `select`, replace the line from step 4
-with this:
+`NULL→4` means that the test expects nothing and the SQL says 4. Change it back and run the command again: `ERROR=0`.
 
-```sql
-    case
-        when activity.is_hidden then null
-        when activity.note_writers between 1 and {{ var('min_users') - 1 }} then null
-        else activity.note_writers
-    end as note_writers,
-```
-
-`min_users` is 5 and comes from `dbt_project.yml`. Run the command again: `ERROR=0`.
-
-A real figure keeps both examples in its test: 5 people, who are shown, and 4, who are not.
+The size of the group counts, not how many people in it did something. "2 of 29 people came back" may be shown, because
+nobody can tell which two.
 
 ## 6. Describe it and check everything
 
@@ -148,7 +127,7 @@ In `models/metrics/_metrics__models.yml`, add this below `- name: notes`:
 
 ```yaml
       - name: note_writers
-        description: Readers who wrote a note. Empty if 1 to 4 did.
+        description: Readers who wrote a note. Empty in a week with 1 to 4 active users.
 ```
 
 ```bash
@@ -181,10 +160,6 @@ QUIESCENT_METRICS=../quiescent-dbt/data/metrics.json make dashboard
 
 The page says "Sample data, not real figures" at the top. Under Growth there is a fourth chart, Note writers. Its
 number is smaller than the one of Active users.
-
-Point at the left end of the chart, where the line is missing. The box says "Not shown" and "Fewer than 5 active
-users". The second part is wrong for our figure: more people were active, but fewer than 5 wrote a note. In a real
-pull request you correct those words too. They are in `drawTotals`.
 
 ## 8. Undo it
 
