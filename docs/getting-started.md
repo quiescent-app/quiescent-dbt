@@ -8,13 +8,16 @@ First time in the data repos? Read [how the three fit together](how-the-repos-fi
 ## Install
 
 - [Git](https://git-scm.com/downloads) and `make`. On a Mac, `xcode-select --install` gives you both.
-- [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and everything else.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and everything else. Open a
+  new terminal afterwards, because the old one does not find `uv`.
 
 These steps were tried on a Mac. On Windows, use
 [WSL](https://learn.microsoft.com/windows/wsl/install), because the Makefile needs a Unix shell. Nobody has
 tried that yet, so tell us how it goes.
 
 ## Run it
+
+Start in the folder that holds your Quiescent repos.
 
 ```bash
 git clone https://github.com/quiescent-app/quiescent-dbt.git
@@ -49,6 +52,7 @@ Follow one figure, activated users, from raw data to the published file.
 1. [`GLOSSARY.md`](../GLOSSARY.md): what "user", "save" and "activated user" mean here.
 2. [`silver__users.sql`](../models/silver/silver__users.sql): raw accounts, without the team's own.
 3. [`gold__dim_users.sql`](../models/gold/gold__dim_users.sql): one row per user, and whether they activated.
+   A `dim` table lists things, such as users or weeks. A `fact` table lists what happened, such as saves.
 4. [`metrics__weekly_targets.sql`](../models/metrics/metrics__weekly_targets.sql): people become totals, and
    small groups drop out.
 5. [`_gold__unit_tests.yml`](../models/gold/_gold__unit_tests.yml): the examples that pin the rules down.
@@ -77,6 +81,6 @@ QUIESCENT_METRICS=../quiescent-dbt/data/metrics.json make dashboard
 
 ## Next
 
-Pick an [open issue](https://github.com/quiescent-app/quiescent-dbt/issues) and read
+Find [your first three issues](how-the-repos-fit-together.md#your-first-three-issues) and read
 [how we work](https://github.com/quiescent-app/.github/blob/main/CONTRIBUTING.md). To add a figure, follow
-[Add a figure](../README.md#add-a-figure). Run `make lint build` before you open a pull request.
+[Add a figure, step by step](add-a-figure.md). Run `make lint build` before you open a pull request.

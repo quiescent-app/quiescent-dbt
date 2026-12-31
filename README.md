@@ -65,6 +65,8 @@ does not log those yet.
 
 ## Add a figure
 
+First time? [Add a figure, step by step](docs/add-a-figure.md) takes you through it with a practice figure.
+
 1. Add a `metrics` model, or a column to one. Totals only, and nothing about fewer than
    `{{ var('min_users') }}` users.
 2. Describe it in `_metrics__models.yml` and give it a unit test in `_metrics__unit_tests.yml`.
