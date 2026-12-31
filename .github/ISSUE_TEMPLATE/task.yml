@@ -1,0 +1,32 @@
+name: Task
+description: Something to build, fix, write or decide
+# Puts the new issue on the team's board, for writers who may edit the board.
+projects: ["quiescent-app/3"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change, and who notices it?
+      description: >-
+        One number or picture from made-up data helps a lot. This page is public: no real figures, names or
+        passwords.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where to start
+      description: Links to the files or lines. "I do not know yet" is a fine answer.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A list that a teammate can check without asking you.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: input
+    id: login
+    attributes:
+      label: Login or permission needed
+      placeholder: none
