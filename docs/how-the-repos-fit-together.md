@@ -56,9 +56,9 @@ quiescent-data-pipelines for last: it needs the most tools.
 
 ## Your first three issues
 
-Find your role and start at 1. Each line says what you learn. Assign yourself before you start. If an issue is
-taken, take the next one from your tab on the [board](https://github.com/orgs/quiescent-app/projects/3), which only
-team members can open. Between your first and your second issue, [review a data change](#review-a-data-change).
+Find your role and start at 1. Assign yourself before you start. If an issue is taken, take the next one from your
+tab on the [board](https://github.com/orgs/quiescent-app/projects/3), which only team members can open. Between your
+first and your second issue, [review a data change](#review-a-data-change).
 
 ### Developer who likes data
 
@@ -78,7 +78,8 @@ team members can open. Between your first and your second issue, [review a data 
 
 1. {{A5}}. Why a figure needs one name and one meaning before people compare it.
 2. {{A3}}. Why a percentage of a small group jumps when two people change.
-3. {{A12}}. How an empty screen can explain itself.
+3. {{A12}}. How an empty screen can explain itself. It waits for the command `make demo SAMPLE=first-weeks`, which
+   [this pull request](https://github.com/quiescent-app/quiescent-dashboard/pull/10) adds.
 
 ### Product manager
 
@@ -100,7 +101,8 @@ four functions and still read no table.
 
 A data change is a pull request in quiescent-dbt or quiescent-data-pipelines. Answer these questions in your
 [review](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request).
-The first two are for quiescent-dbt and need a terminal. For the others, a browser is enough.
+The first two are for quiescent-dbt and need a terminal. No quiescent-dbt yet? Do
+[getting started](getting-started.md) first. For the others, a browser is enough.
 
 1. Which figures move, and did the author expect exactly those? In the folder of quiescent-dbt, build `main` and then
    the pull request, on the same day. Put its number in place of 12.
@@ -116,6 +118,9 @@ The first two are for quiescent-dbt and need a terminal. For the others, a brows
    diff <(tr '{' '\n' < data/before.json) <(tr '{' '\n' < data/metrics.json)
    ```
 
+   Both builds have to end with `ERROR=0`. After a failed build, `data/metrics.json` is still the file from `main`, so
+   `diff` prints nothing.
+
    `pull/12/merge` is the pull request, already merged with `main`. `tr` puts every row on its own line. `<` is a row
    from `main`, and `>` is the same row in the pull request. If 2 saves made a user activated, and not 3, you would see
    lines like these:
@@ -130,23 +135,35 @@ The first two are for quiescent-dbt and need a terminal. For the others, a brows
    `data_as_of` always differs: it is the time of the build. If a figure moves that the pull request does not name, ask
    why. If nothing else moves, the made-up data may not hold the case that the author repaired. Then the second
    question matters most.
-2. Does a unit test fail without the change? Take the SQL from `main`, and keep the new tests:
+
+   Does the pull request add a column? Then every row of that table differs. Compare again without the new column. Put
+   its name in place of `note_writers`:
 
    ```bash
-   git restore --source main '*.sql'
+   diff <(tr '{' '\n' < data/before.json) <(tr '{' '\n' < data/metrics.json | sed -E 's/,"note_writers":[^,}]*//')
+   ```
+2. Does a unit test fail without the change? Take the models from `main`, and keep the new tests:
+
+   ```bash
+   git restore --source main 'models/*.sql'
    make build
    git restore .
    ```
 
-   `make build` has to fail and name a test from the pull request. If it says `Unable to find model`, the pull request
-   adds a model, and this failure proves nothing. Then change one rule in the new SQL, such as the smallest group from
-   5 people to 1, and run `make build` again. Now a unit test has to fail. Undo it with `git restore .`
+   `make build` has to fail and name a test from the pull request. If it says `Unable to find model` or
+   `Invalid column name`, the pull request adds a model or a column, and this failure proves nothing. Then break a rule
+   yourself, in a line that the pull request adds. For example, let small groups through: put `1` in place of
+   `var('min_users')`, or `true` in place of `not activity.is_hidden`. Run `make build` again. Now a unit test has to
+   fail. Undo it with `git restore .`
+
+   Do not change an older line, or `min_users` in `dbt_project.yml`. That breaks older tests and proves nothing.
 
    When you are done, `git switch main` takes you back.
 3. Does the table still have one row per thing that its description names? The description is in the `.yml` file next
    to the SQL. A `join` can double rows, and a `unique` test notices that.
 4. Does the word in [`GLOSSARY.md`](../GLOSSARY.md) still mean what the SQL does?
-5. In quiescent-data-pipelines: does anything new leave the database? Read `TABLES` in
-   [`pipelines/__main__.py`](https://github.com/quiescent-app/quiescent-data-pipelines/blob/main/pipelines/__main__.py)
-   and [`analytics_schema.sql`](https://github.com/quiescent-app/quiescent-data-pipelines/blob/main/sql/analytics_schema.sql).
-   Text that readers wrote or read must never be in there.
+5. In quiescent-data-pipelines: does anything new leave the database? Open "Files changed" in the pull request. Does it
+   touch `TABLES` in
+   [`pipelines/__main__.py`](https://github.com/quiescent-app/quiescent-data-pipelines/blob/main/pipelines/__main__.py), or
+   [`sql/analytics_schema.sql`](https://github.com/quiescent-app/quiescent-data-pipelines/blob/main/sql/analytics_schema.sql)?
+   These links show `main`, without the change. Text that readers wrote or read must never be in there.
