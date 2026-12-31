@@ -127,8 +127,9 @@ The first two are for quiescent-dbt and need a terminal. For the others, a brows
    > "target":"activated","goal":0.6,"week":"2026-06-29","counted":8,"met":7},
    ```
 
-   `data_as_of` always differs: it is the time of the build. If nothing else moves, the made-up data may not hold the
-   case that the author repaired. Then the second question matters most.
+   `data_as_of` always differs: it is the time of the build. If a figure moves that the pull request does not name, ask
+   why. If nothing else moves, the made-up data may not hold the case that the author repaired. Then the second
+   question matters most.
 2. Does a unit test fail without the change? Take the SQL from `main`, and keep the new tests:
 
    ```bash

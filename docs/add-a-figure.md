@@ -103,11 +103,12 @@ Your numbers can differ. Ask whether they make sense: `note_writers` can never b
 ## 5. Ask whether it could describe one person
 
 The page never shows what people did in a week with 1 to 4 active users
-([why](adr/0001-only-totals-leave-the-daily-job.md)). `is_hidden` takes care of that, and most figures need no more.
-"2 of 29 new users came back" is fine: nobody can tell which two.
+([why](adr/0001-only-totals-leave-the-daily-job.md)). `is_hidden` takes care of that, and for most columns it is
+enough. The size of the group counts, not how many of them did something. "2 of 29 people came back" may be shown,
+because nobody can tell which two.
 
-Our figure needs more, because of its neighbour. The page also shows how many notes were written. With one note
-writer, that number says what this one person did. So we hide our figure when 1 to 4 readers wrote a note.
+Our figure needs more, because of the number next to it. The page also shows how many notes were written. With one
+note writer, that number says what this one person did. So we hide our figure when 1 to 4 readers wrote a note.
 
 Write the example first. In the same unit test, under `given`, change `2 as notes` to `i as notes`. `i` runs from 0
 to 4, so the five readers now write 0, 1, 2, 3 and 4 notes. Together that is still 10, but only four of them wrote
@@ -137,7 +138,7 @@ A real figure keeps both examples in its test: 5 people, who are shown, and 4, w
 
 ## 6. Describe it and check everything
 
-In `models/metrics/_metrics__models.yml`, add this below the first `- name: notes`:
+In `models/metrics/_metrics__models.yml`, add this below `- name: notes`:
 
 ```yaml
       - name: note_writers
@@ -166,7 +167,7 @@ Open `quiescent_dashboard/dashboard.html` and find `const GROWTH`. Add this belo
 ```
 
 That is the column, the title, the line below the title, and the word in the small box that appears when you point
-at the chart. Now open the page on your own figures:
+at the chart. Now open the page on the file that you just built:
 
 ```bash
 QUIESCENT_METRICS=../quiescent-dbt/data/metrics.json make dashboard
@@ -216,8 +217,9 @@ cp data/metrics.json ../quiescent-dashboard/sample/metrics.json
 `sample/metrics.json` is one long line, so git cannot merge two versions of it. Did somebody else change it too? Do
 not repair it by hand. Run these four lines again and commit the new file.
 
-For the two pictures, open the page in Chrome and press Cmd+Option+I, then Cmd+Shift+P. Choose "Emulate CSS
-prefers-color-scheme: light", then "Capture full size screenshot". Do the same with `dark`.
+Take the two pictures from `make demo` in Chrome, as wide as the old ones. Cmd+Option+I opens the developer tools, and
+Cmd+Shift+P their list of commands (on Windows, Ctrl+Shift+I and Ctrl+Shift+P). Choose "Emulate CSS
+prefers-color-scheme: light", then "Capture full size screenshot". Do the same with "dark".
 
 ## If your figure needs its own model
 
@@ -227,8 +229,8 @@ touch more places:
 1. `models/metrics/metrics__<name>.sql`. Copy the closest model.
    [`metrics__domains.sql`](../models/metrics/metrics__domains.sql) is the shortest, and its last line leaves out
    groups of fewer than 5 people.
-2. `_metrics__models.yml`: a description that starts with "One row per", and the test `unique` for what makes a row
-   one of a kind.
+2. `_metrics__models.yml`: a description that starts with "One row per", and a `unique` test on the column that tells
+   the rows apart. `metrics__retention` shows it for two columns.
 3. `_metrics__unit_tests.yml`: a test for your model, with a group of 5 people and one of 4.
 4. `metrics__report.sql`: a block like `sites`, a column in the last `select`, and a `cross join`. Without them your
    figure never gets into `metrics.json`.
@@ -253,6 +255,9 @@ unit_test". Read the last lines of the message.
   `report_of_a_new_product_has_empty_lists` yet.
 - `LT02 | Expected indent of 8 spaces.` The layout of the SQL is off. `make format` repairs it.
 - `Table with name "gold.gold__fact_user_week" does not exist`. Run `make build` first.
+- `Referenced column "opened" not found in FROM clause!` You looked for the text 'opened' with `show --inline`, and the
+  shell took the quotes away. This way they stay:
+  `make dbt ARGS="show --inline \"select week, met from metrics.metrics__weekly_targets where target = 'opened'\""`
 - ``No rule to make target `build'``. You are in the folder of quiescent-dashboard. `make build` belongs to
   quiescent-dbt.
 - `Nothing to show yet.` in place of your chart. The file has no such column. Start the page as in step 7, because
