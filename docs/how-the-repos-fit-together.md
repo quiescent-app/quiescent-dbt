@@ -56,7 +56,7 @@ quiescent-data-pipelines for last: it needs the most tools.
 
 ## Your first three issues
 
-Find your role and start at 1. Assign yourself before you start. If an issue is taken, take the next one from your
+Find your role and start at 1. Behind each issue you read what it teaches. Assign yourself before you start. If an issue is taken, take the next one from your
 tab on the [board](https://github.com/orgs/quiescent-app/projects/3), which only team members can open. Between your
 first and your second issue, [review a data change](#review-a-data-change).
 
