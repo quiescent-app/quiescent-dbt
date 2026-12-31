@@ -63,7 +63,7 @@ team members can open. Between your first and your second issue, [review a data 
 ### Developer who likes data
 
 1. {{A1}}. How to pin down a rule with examples before you write the SQL.
-2. {{A2}}. What happens to a table when its columns change over time.
+2. {{A2}}. What happens to a table when its columns change over time. It needs Docker.
 3. {{C1}}. How to count different days instead of rows. Do the practice in
    [Add a figure, step by step](add-a-figure.md) first.
 
@@ -136,10 +136,13 @@ The first two are for quiescent-dbt and need a terminal. For the others, a brows
    git restore --source main '*.sql'
    make build
    git restore .
-   git switch main
    ```
 
-   `make build` has to fail and name a test from the pull request.
+   `make build` has to fail and name a test from the pull request. If it says `Unable to find model`, the pull request
+   adds a model, and this failure proves nothing. Then change one rule in the new SQL, such as the smallest group from
+   5 people to 1, and run `make build` again. Now a unit test has to fail. Undo it with `git restore .`
+
+   When you are done, `git switch main` takes you back.
 3. Does the table still have one row per thing that its description names? The description is in the `.yml` file next
    to the SQL. A `join` can double rows, and a `unique` test notices that.
 4. Does the word in [`GLOSSARY.md`](../GLOSSARY.md) still mean what the SQL does?

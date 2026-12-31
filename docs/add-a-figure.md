@@ -217,9 +217,10 @@ cp data/metrics.json ../quiescent-dashboard/sample/metrics.json
 `sample/metrics.json` is one long line, so git cannot merge two versions of it. Did somebody else change it too? Do
 not repair it by hand. Run these four lines again and commit the new file.
 
-Take the two pictures from `make demo` in Chrome, as wide as the old ones. Cmd+Option+I opens the developer tools, and
-Cmd+Shift+P their list of commands (on Windows, Ctrl+Shift+I and Ctrl+Shift+P). Choose "Emulate CSS
-prefers-color-scheme: light", then "Capture full size screenshot". Do the same with "dark".
+Take the two pictures from `make demo` in Chrome, in a window so wide that the page looks like the old pictures.
+Cmd+Option+I opens the developer tools, and Cmd+Shift+P their list of commands (on Windows, Ctrl+Shift+I and
+Ctrl+Shift+P). Choose "Emulate CSS prefers-color-scheme: light", then "Capture full size screenshot". Do the same with
+"dark".
 
 ## If your figure needs its own model
 
