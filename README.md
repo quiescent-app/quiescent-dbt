@@ -32,7 +32,7 @@ Look at any model with `make dbt ARGS="show --select metrics__weekly_totals"`.
 | silver | `users`, `readings`, `visits`, `annotations` | Clear names, UTC times. Team accounts and the welcome guide go |
 | gold | `dim_users`, `dim_weeks`, `fact_save`, `fact_user_week` | One row per user, finished week, save, or user and week |
 | metrics | `weekly_totals`, `weekly_targets`, `retention`, `domains` | Totals only |
-| metrics | `report`, `export` | The four above in one row, checked for ids, then written to `metrics.json` |
+| metrics | `report`, `export` | The totals above in one row, checked for ids, then written to `metrics.json` |
 
 A model is named `<layer>__<name>` and lives in a schema named after its layer.
 
@@ -64,6 +64,8 @@ does not log those yet.
   active users, retention and reopens.
 
 ## Add a figure
+
+First time? [Add a figure, step by step](docs/add-a-figure.md) takes you through it with a practice figure.
 
 1. Add a `metrics` model, or a column to one. Totals only, and nothing about fewer than
    `{{ var('min_users') }}` users.
